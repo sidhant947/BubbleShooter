@@ -13,9 +13,10 @@ class BubbleLevel {
   const BubbleLevel({
     required this.levelNumber,
     required this.name,
-    this.columns = 10,
-    this.maxRows = 16,
+    this.columns = 12,
+    this.maxRows = 18,
     required this.bubbles,
+    this.cellKinds = const {},
     required this.shots,
     required this.availableColors,
     this.levelType = LevelType.normal,
@@ -27,6 +28,7 @@ class BubbleLevel {
   final int columns;
   final int maxRows;
   final Map<GridPosition, BubbleColor> bubbles;
+  final Map<GridPosition, BubbleKind> cellKinds;
   final int shots;
   final List<BubbleColor> availableColors;
   final LevelType levelType;

@@ -1,8 +1,7 @@
 import 'package:flame/game.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:bubbleshooter/domain/models/bubble_level.dart';
 import 'package:bubbleshooter/ui/core/services/haptic_service.dart';
 import 'package:bubbleshooter/ui/core/widgets/tangible_button.dart';
 import 'package:bubbleshooter/ui/features/game/flame/bubble_shooter_game.dart';
@@ -67,67 +66,50 @@ class _GameViewState extends ConsumerState<GameView> {
   }
 
   void _onLevelComplete(GameViewModelState state) {
-    final skin = ref.read(currentSkinProvider);
-
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        final textTheme = Theme.of(dialogContext).textTheme;
+
         return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [skin.surfaceColor, skin.scaffoldBg],
-              ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: skin.primaryColor.withValues(alpha: 0.7), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: skin.glowColor.withValues(alpha: 0.22),
-                  blurRadius: 28,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: skin.primaryColor.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: skin.primaryColor.withValues(alpha: 0.45)),
+                    color: scheme.primary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: scheme.primary.withValues(alpha: 0.4),
+                    ),
                   ),
-                  child: Icon(Icons.emoji_events_rounded, size: 44, color: skin.primaryColor),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'LEVEL CLEARED!',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: skin.headingColor,
-                    letterSpacing: 0.6,
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    size: 44,
+                    color: scheme.primary,
                   ),
                 ),
+                const SizedBox(height: 18),
+                Text('Level Cleared!', style: textTheme.headlineLarge),
                 const SizedBox(height: 6),
                 Text(
                   'Great shot. Ready for the next challenge?',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: skin.subtextColor),
+                  style: textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 24),
                 TangibleButton(
-                  text: 'NEXT LEVEL',
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  text: 'Next Level',
+                  icon: Icons.arrow_forward_rounded,
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     final nextLvl = state.levelNumber + 1;
@@ -135,25 +117,23 @@ class _GameViewState extends ConsumerState<GameView> {
                     _flameGame?.startLevel(nextLvl);
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 TangibleButton(
-                  text: 'HOME',
+                  text: 'Home',
+                  icon: Icons.home_rounded,
                   isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 50,
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 TangibleButton(
-                  text: 'BUY ME A COFFEE ☕',
+                  text: 'Buy Me a Coffee',
+                  icon: Icons.coffee_rounded,
                   isSecondary: true,
-                  primaryColor: const Color(0xFFFF5E5B),
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 50,
                   onPressed: () {
                     final uri = Uri.parse('https://ko-fi.com/sidhant947');
                     launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -168,53 +148,47 @@ class _GameViewState extends ConsumerState<GameView> {
   }
 
   void _showGameOverDialog(String reason) {
-    final skin = ref.read(currentSkinProvider);
-
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        final textTheme = Theme.of(dialogContext).textTheme;
+
         return Dialog(
-          backgroundColor: skin.surfaceColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: skin.primaryColor, width: 1.5),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
           ),
           child: Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.highlight_off_rounded,
-                  size: 48,
-                  color: Color(0xFFEF4444),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'GAME OVER',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: skin.headingColor,
-                    letterSpacing: 0.8,
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: scheme.errorContainer,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Icon(
+                    Icons.highlight_off_rounded,
+                    size: 44,
+                    color: scheme.onErrorContainer,
                   ),
                 ),
+                const SizedBox(height: 18),
+                Text('Game Over', style: textTheme.headlineLarge),
                 const SizedBox(height: 8),
                 Text(
                   reason,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: skin.subtextColor,
-                  ),
+                  style: textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 24),
                 TangibleButton(
-                  text: 'RETRY',
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  text: 'Retry',
+                  icon: Icons.refresh_rounded,
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     final state = ref.read(gameViewModelProvider);
@@ -228,13 +202,12 @@ class _GameViewState extends ConsumerState<GameView> {
                     }
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 TangibleButton(
-                  text: 'HOME',
+                  text: 'Home',
+                  icon: Icons.home_rounded,
                   isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 50,
                   onPressed: () {
                     Navigator.pop(dialogContext);
                     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -248,68 +221,85 @@ class _GameViewState extends ConsumerState<GameView> {
     );
   }
 
-  Widget _circleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    double iconSize = 20,
-    bool enabled = true,
-    Color? iconColor,
-    Color? backgroundColor,
-    String? badge,
-    Color? badgeColor,
-  }) {
-    return GestureDetector(
-      onTap: enabled
-          ? () {
-              HapticService.selectionClick();
-              onTap();
-            }
-          : null,
-      child: Opacity(
-        opacity: enabled ? 1.0 : 0.4,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: backgroundColor ?? const Color(0xFF134545),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white24,
-                  width: 1.0,
-                ),
-              ),
-              child: Icon(
-                icon,
-                size: iconSize,
-                color: iconColor ?? const Color(0xFFF5F5F0),
-              ),
-            ),
-            if (badge != null)
-              Positioned(
-                top: -4,
-                right: -4,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+  void _showPauseDialog(GameViewModelState state) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final scheme = Theme.of(dialogContext).colorScheme;
+        final textTheme = Theme.of(dialogContext).textTheme;
+
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: badgeColor ?? const Color(0xFF2D8B7A),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white70, width: 1),
+                    color: scheme.primary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    badge,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
+                  child: Icon(
+                    Icons.pause_rounded,
+                    size: 36,
+                    color: scheme.primary,
                   ),
                 ),
-              ),
-          ],
-        ),
-      ),
+                const SizedBox(height: 16),
+                Text('Paused', style: textTheme.headlineLarge),
+                const SizedBox(height: 4),
+                Text(
+                  state.isZenMode
+                      ? 'Zen Mode'
+                      : 'Level ${state.levelNumber}',
+                  style: textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 22),
+                TangibleButton(
+                  text: 'Resume',
+                  icon: Icons.play_arrow_rounded,
+                  onPressed: () => Navigator.pop(dialogContext),
+                ),
+                const SizedBox(height: 10),
+                TangibleButton(
+                  text: 'Restart',
+                  icon: Icons.refresh_rounded,
+                  isSecondary: true,
+                  height: 46,
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    if (state.isZenMode) {
+                      ref.read(gameViewModelProvider.notifier).loadZenMode();
+                      _flameGame?.startLevel(0);
+                    } else {
+                      ref
+                          .read(gameViewModelProvider.notifier)
+                          .loadLevel(state.levelNumber);
+                      _flameGame?.startLevel(state.levelNumber);
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                TangibleButton(
+                  text: 'Home',
+                  icon: Icons.home_rounded,
+                  isSecondary: true,
+                  height: 46,
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -317,6 +307,7 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget build(BuildContext context) {
     final state = ref.watch(gameViewModelProvider);
     final skin = ref.watch(currentSkinProvider);
+    final scheme = Theme.of(context).colorScheme;
 
     if (_flameGame != null && _flameGame!.skin != skin) {
       _flameGame!.updateSkin(skin);
@@ -341,136 +332,51 @@ class _GameViewState extends ConsumerState<GameView> {
     });
 
     return Scaffold(
-      backgroundColor: skin.scaffoldBg,
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.2),
-            radius: 1.2,
+            center: const Alignment(0, -0.25),
+            radius: 1.25,
             colors: skin.bgGradient,
             stops: const [0.0, 0.65, 1.0],
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: [
-                    _circleButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      iconSize: 18,
-                      iconColor: skin.headingColor,
-                      backgroundColor: skin.surfaceColor,
-                      onTap: () => Navigator.pop(context),
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            state.isZenMode ? 'ZEN MODE' : 'LEVEL ${state.levelNumber}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: skin.headingColor,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                          if (state.levelType == LevelType.godBoss) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEF4444),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'BOSS',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                          ] else if (state.levelType == LevelType.miniBoss) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'MINI BOSS',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.black,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    _circleButton(
-                      icon: Icons.refresh_rounded,
-                      iconSize: 20,
-                      iconColor: skin.headingColor,
-                      backgroundColor: skin.surfaceColor,
-                      onTap: () {
-                        if (state.isZenMode) {
-                          ref.read(gameViewModelProvider.notifier).loadZenMode();
-                          _flameGame?.startLevel(0);
-                        } else {
-                          ref.read(gameViewModelProvider.notifier).loadLevel(state.levelNumber);
-                          _flameGame?.startLevel(state.levelNumber);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
+              Positioned.fill(
                 child: _flameGame == null
                     ? const Center(child: CircularProgressIndicator())
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: 24),
-                        child: ClipRect(
-                          child: Stack(
-                            children: [
-                              GameWidget(game: _flameGame!),
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                height: 56,
-                                child: IgnorePointer(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          skin.scaffoldBg.withValues(alpha: 0.9),
-                                          skin.scaffoldBg.withValues(alpha: 0.5),
-                                          Colors.transparent,
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                    : ClipRect(
+                        child: GameWidget(game: _flameGame!),
                       ),
+              ),
+              Positioned(
+                bottom: 8,
+                left: 10,
+                child: ExpressiveIconButton(
+                  icon: Icons.pause_rounded,
+                  size: 36,
+                  iconSize: 18,
+                  tooltip: 'Pause',
+                  backgroundColor:
+                      scheme.surfaceContainerHigh.withValues(alpha: 0.85),
+                  onTap: () => _showPauseDialog(state),
+                ),
+              ),
+              Positioned(
+                bottom: 8,
+                right: 10,
+                child: ExpressiveIconButton(
+                  icon: Icons.undo_rounded,
+                  size: 36,
+                  iconSize: 18,
+                  tooltip: 'Undo',
+                  enabled: state.canUndo,
+                  backgroundColor:
+                      scheme.surfaceContainerHigh.withValues(alpha: 0.85),
+                  onTap: () => _flameGame?.undo(),
+                ),
               ),
             ],
           ),

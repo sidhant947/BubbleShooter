@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/bubble.dart';
 
 class BubbleGridHelper {
-  static const int defaultColumns = 10;
+  static const int defaultColumns = 12;
 
   static int getColsInRow(int row, [int baseColumns = defaultColumns, int rowOffset = 0]) {
     return (row - rowOffset) % 2 == 0 ? baseColumns : baseColumns - 1;
@@ -70,12 +70,18 @@ class BubbleGridHelper {
   static Set<GridPosition> findConnectedSameColor({
     required GridPosition start,
     required Map<GridPosition, BubbleColor> grid,
+    Map<GridPosition, BubbleKind> cellKinds = const {},
     int baseColumns = defaultColumns,
     int maxRows = 20,
     int rowOffset = 0,
   }) {
     final targetColor = grid[start];
-    if (targetColor == null) return {};
+    final startKind = cellKinds[start] ?? BubbleKind.normal;
+    if (targetColor == null ||
+        startKind == BubbleKind.stone ||
+        startKind == BubbleKind.iced) {
+      return {};
+    }
 
     final matches = <GridPosition>{start};
     final queue = <GridPosition>[start];
@@ -90,7 +96,11 @@ class BubbleGridHelper {
       );
 
       for (final neighbor in neighbors) {
-        if (!matches.contains(neighbor) && grid[neighbor] == targetColor) {
+        final kind = cellKinds[neighbor] ?? BubbleKind.normal;
+        if (!matches.contains(neighbor) &&
+            grid[neighbor] == targetColor &&
+            kind != BubbleKind.stone &&
+            kind != BubbleKind.iced) {
           matches.add(neighbor);
           queue.add(neighbor);
         }

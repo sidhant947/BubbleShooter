@@ -70,9 +70,9 @@ class BubbleLevelGenerator {
 
   static BubbleLevel generateZenLevel() {
     final random = math.Random();
-    const columns = 10;
+    const columns = BubbleGridHelper.defaultColumns;
     const maxRows = 16;
-    const rowCount = 8;
+    const rowCount = 9;
     final allColors = List<BubbleColor>.from(BubbleColor.values);
     final grid = <GridPosition, BubbleColor>{};
 
@@ -134,14 +134,14 @@ class BubbleLevelGenerator {
 
     final int rowCount;
     if (isGodBoss) {
-      rowCount = (9 + (tier ~/ 2)).clamp(9, 12);
+      rowCount = (10 + (tier ~/ 2)).clamp(10, 13);
     } else if (isMiniBoss) {
-      rowCount = (8 + (tier ~/ 2)).clamp(8, 11);
+      rowCount = (9 + (tier ~/ 2)).clamp(9, 12);
     } else {
-      rowCount = (5 + ((cycle + tier) ~/ 2)).clamp(5, 10);
+      rowCount = (7 + ((cycle + tier) ~/ 2)).clamp(7, 11);
     }
 
-    const columns = 10;
+    const columns = BubbleGridHelper.defaultColumns;
     const maxRows = 16;
     final grid = <GridPosition, BubbleColor>{};
 
@@ -163,14 +163,23 @@ class BubbleLevelGenerator {
     final estimatedClusters = (totalBubbles / 3.0).ceil();
     final double efficiencyRatio;
     if (isGodBoss) {
-      efficiencyRatio = (1.35 - (tier * 0.01)).clamp(1.20, 1.45);
+      efficiencyRatio = (1.18 - (tier * 0.01)).clamp(1.05, 1.25);
     } else if (isMiniBoss) {
-      efficiencyRatio = (1.45 - (tier * 0.01)).clamp(1.30, 1.55);
+      efficiencyRatio = (1.25 - (tier * 0.01)).clamp(1.12, 1.32);
     } else {
-      efficiencyRatio = (1.75 - (curveFactor * 0.2) - (tier * 0.015)).clamp(1.40, 1.90);
+      efficiencyRatio = (1.45 - (curveFactor * 0.18) - (tier * 0.015)).clamp(1.18, 1.55);
     }
 
-    final shots = (estimatedClusters * efficiencyRatio).ceil().clamp(16, 35);
+    final shots = ((estimatedClusters * efficiencyRatio).ceil() + 5).clamp(19, 40);
+
+    final cellKinds = _generateCellKinds(
+      levelNumber: levelNumber,
+      grid: grid,
+      rowCount: rowCount,
+      columns: columns,
+      isBoss: isGodBoss || isMiniBoss,
+      random: random,
+    );
 
     final String name;
     if (isGodBoss) {
@@ -190,11 +199,70 @@ class BubbleLevelGenerator {
       columns: columns,
       maxRows: maxRows,
       bubbles: grid,
+      cellKinds: cellKinds,
       shots: shots,
       availableColors: selectedColors,
       levelType: levelType,
       difficultyRating: difficulty,
     );
+  }
+
+  static Map<GridPosition, BubbleKind> _generateCellKinds({
+    required int levelNumber,
+    required Map<GridPosition, BubbleColor> grid,
+    required int rowCount,
+    required int columns,
+    required bool isBoss,
+    required math.Random random,
+  }) {
+    final kinds = <GridPosition, BubbleKind>{};
+    if (levelNumber < 3) return kinds;
+
+    final candidates = grid.keys
+        .where((p) => p.row >= 2 && p.row < rowCount - 1)
+        .toList()
+      ..shuffle(random);
+
+    if (levelNumber >= 4) {
+      final stoneLimit = isBoss ? 5 : (2 + levelNumber ~/ 6).clamp(2, 4);
+      int placedStones = 0;
+      final rowCounts = <int, int>{};
+      for (final pos in candidates) {
+        if (placedStones >= stoneLimit) break;
+        final rowCountNow = rowCounts[pos.row] ?? 0;
+        if (rowCountNow < 2 && pos.col > 1 && pos.col < columns - 2) {
+          kinds[pos] = BubbleKind.stone;
+          rowCounts[pos.row] = rowCountNow + 1;
+          placedStones++;
+        }
+      }
+    }
+
+    final icedCount = isBoss
+        ? (candidates.length * 0.18).round().clamp(3, 10)
+        : (candidates.length * 0.12).round().clamp(2, 7);
+    int placedIced = 0;
+    for (final pos in candidates) {
+      if (placedIced >= icedCount) break;
+      if (!kinds.containsKey(pos)) {
+        kinds[pos] = BubbleKind.iced;
+        placedIced++;
+      }
+    }
+
+    if (levelNumber >= 5) {
+      final bombTarget = isBoss ? 2 : 1;
+      int placedBombs = 0;
+      for (final pos in candidates) {
+        if (placedBombs >= bombTarget) break;
+        if (!kinds.containsKey(pos)) {
+          kinds[pos] = BubbleKind.bomb;
+          placedBombs++;
+        }
+      }
+    }
+
+    return kinds;
   }
 
   static void _ensureSolvableClusters(

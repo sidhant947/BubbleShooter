@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:bubbleshooter/domain/models/app_skin.dart';
 import 'package:bubbleshooter/domain/models/bubble.dart';
-import 'package:bubbleshooter/ui/core/services/haptic_service.dart';
 import 'package:bubbleshooter/ui/core/widgets/balloon_widget.dart';
 import 'package:bubbleshooter/ui/core/widgets/tangible_button.dart';
 import 'package:bubbleshooter/ui/features/game/views/game_view.dart';
@@ -31,11 +31,11 @@ class _HomeViewState extends ConsumerState<HomeView>
 
     _glowController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 2400),
     )..repeat(reverse: true);
 
-    _glowAnimation = Tween<double>(begin: 8.0, end: 22.0).animate(
-      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
+    _glowAnimation = Tween<double>(begin: 10.0, end: 26.0).animate(
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOutSine),
     );
   }
 
@@ -52,38 +52,10 @@ class _HomeViewState extends ConsumerState<HomeView>
     }
   }
 
-  Widget _circleButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required Color surfaceColor,
-    required Color iconColor,
-    double iconSize = 20,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        HapticService.lightImpact();
-        onTap();
-      },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: surfaceColor,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white24, width: 1.0),
-        ),
-        child: Icon(
-          icon,
-          size: iconSize,
-          color: iconColor,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBubbleTrio(dynamic skin, double size) {
+  Widget _buildBubbleTrio(AppSkin skin, double size) {
     return SizedBox(
-      width: size * 1.6,
-      height: size * 1.3,
+      width: size * 1.65,
+      height: size * 1.35,
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
@@ -92,15 +64,15 @@ class _HomeViewState extends ConsumerState<HomeView>
             animation: _glowAnimation,
             builder: (context, child) {
               return Container(
-                width: size * 1.1,
-                height: size * 1.1,
+                width: size * 1.15,
+                height: size * 1.15,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: skin.glowColor.withValues(alpha: 0.45),
-                      blurRadius: _glowAnimation.value * 1.6,
-                      spreadRadius: _glowAnimation.value * 0.6,
+                      color: skin.glowColor.withValues(alpha: 0.42),
+                      blurRadius: _glowAnimation.value * 1.8,
+                      spreadRadius: _glowAnimation.value * 0.55,
                     ),
                   ],
                 ),
@@ -127,7 +99,7 @@ class _HomeViewState extends ConsumerState<HomeView>
             top: 0,
             child: BalloonWidget(
               color: BubbleColor.red,
-              size: size * 0.88,
+              size: size * 0.9,
             ),
           ),
         ],
@@ -139,96 +111,104 @@ class _HomeViewState extends ConsumerState<HomeView>
   Widget build(BuildContext context) {
     final state = ref.watch(homeViewModelProvider);
     final skin = ref.watch(currentSkinProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: skin.scaffoldBg,
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.2),
-            radius: 1.2,
+            center: const Alignment(0, -0.25),
+            radius: 1.25,
             colors: skin.bgGradient,
             stops: const [0.0, 0.65, 1.0],
           ),
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _circleButton(
+                    ExpressiveIconButton(
                       icon: Icons.star_rounded,
-                      surfaceColor: skin.surfaceColor,
-                      iconColor: skin.headingColor,
-                      onTap: () =>
-                          _launchUrl('https://github.com/sidhant947/BubbleShooter'),
+                      tooltip: 'Star on GitHub',
+                      onTap: () => _launchUrl(
+                        'https://github.com/sidhant947/BubbleShooter',
+                      ),
                     ),
                     if (state.progress != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 8,
+                          horizontal: 14,
+                          vertical: 7,
                         ),
-                        decoration: BoxDecoration(
-                          color: skin.surfaceColor,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: skin.accentColor, width: 1.5),
-                        ),
-                        child: Text(
-                          'LEVEL ${state.progress!.currentLevel}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: skin.headingColor,
-                            letterSpacing: 0.8,
+                        decoration: ShapeDecoration(
+                          color: scheme.surfaceContainerHigh,
+                          shape: StadiumBorder(
+                            side: BorderSide(color: scheme.outlineVariant),
                           ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.bolt_rounded,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'LEVEL ${state.progress!.currentLevel}',
+                              style: textTheme.labelLarge?.copyWith(
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     else
                       const SizedBox.shrink(),
-                    _circleButton(
+                    ExpressiveIconButton(
                       icon: Icons.favorite_rounded,
-                      surfaceColor: skin.surfaceColor,
-                      iconColor: skin.headingColor,
+                      tooltip: 'Support',
                       onTap: () => _launchUrl('https://ko-fi.com/sidhant947'),
                     ),
                   ],
                 ),
                 const Spacer(flex: 3),
-                _buildBubbleTrio(skin, 90),
-                const SizedBox(height: 28),
+                _buildBubbleTrio(skin, 78),
+                const SizedBox(height: 22),
                 Text(
-                  'BUBBLE SHOOTER',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    color: skin.headingColor,
-                    letterSpacing: 0.8,
-                  ),
+                  'Bubble Shooter',
+                  textAlign: TextAlign.center,
+                  style: textTheme.displayLarge,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'BUBBLE POPPING PUZZLE',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: skin.subtextColor,
-                    letterSpacing: 1.0,
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: ShapeDecoration(
+                    color: scheme.surfaceContainerHigh.withValues(alpha: 0.85),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    'POPPING PUZZLE',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      letterSpacing: 1.2,
+                    ),
                   ),
                 ),
                 const Spacer(flex: 4),
                 TangibleButton(
-                  text: state.progress == null ||
-                          state.progress!.currentLevel <= 1
-                      ? 'Start Game'
-                      : 'Play',
-                  isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  text: 'Play',
+                  icon: Icons.play_arrow_rounded,
+                  height: 52,
                   onPressed: state.isLoading
                       ? null
                       : () async {
@@ -246,13 +226,12 @@ class _HomeViewState extends ConsumerState<HomeView>
                               .loadProgress();
                         },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 TangibleButton(
-                  text: 'Select Level',
+                  text: 'Levels',
+                  icon: Icons.grid_view_rounded,
                   isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 46,
                   onPressed: () async {
                     await Navigator.push(
                       context,
@@ -263,27 +242,26 @@ class _HomeViewState extends ConsumerState<HomeView>
                     ref.read(homeViewModelProvider.notifier).loadProgress();
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 TangibleButton(
                   text: 'Zen Mode',
+                  icon: Icons.spa_rounded,
                   isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 46,
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const GameView(isZenMode: true),
+                      builder: (context) =>
+                          const GameView(isZenMode: true),
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 TangibleButton(
                   text: 'Settings',
+                  icon: Icons.tune_rounded,
                   isSecondary: true,
-                  primaryColor: skin.primaryColor,
-                  secondaryColor: skin.surfaceColor,
-                  textColor: skin.headingColor,
+                  height: 46,
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(

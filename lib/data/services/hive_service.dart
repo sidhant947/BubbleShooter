@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:bubbleshooter/domain/models/bubble.dart';
@@ -50,6 +50,22 @@ class HiveService {
 
   Future<void> saveHapticsEnabled(bool enabled) async {
     await _settingsBox.put('haptics_enabled', enabled);
+  }
+
+  bool getSoundEnabled() {
+    return _settingsBox.get('sound_enabled', defaultValue: true) as bool;
+  }
+
+  Future<void> saveSoundEnabled(bool enabled) async {
+    await _settingsBox.put('sound_enabled', enabled);
+  }
+
+  bool getColorblindMode() {
+    return _settingsBox.get('colorblind_mode', defaultValue: false) as bool;
+  }
+
+  Future<void> saveColorblindMode(bool enabled) async {
+    await _settingsBox.put('colorblind_mode', enabled);
   }
 
   Map<BubbleColor, Color>? getCustomColors() {

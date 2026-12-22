@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bubbleshooter/data/services/hive_service.dart';
@@ -31,14 +31,16 @@ void main() async {
   );
 }
 
-class BubbleShooterApp extends StatelessWidget {
+class BubbleShooterApp extends ConsumerWidget {
   const BubbleShooterApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final skin = ref.watch(currentSkinProvider);
+
     return MaterialApp(
       title: 'Bubble Shooter',
-      theme: AppTheme.dark,
+      theme: AppTheme.fromSkin(skin),
       home: const HomeView(),
       debugShowCheckedModeBanner: false,
     );

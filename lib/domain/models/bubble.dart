@@ -1,4 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+enum BubbleKind {
+  normal,
+  stone,
+  iced,
+  bomb,
+}
+
+enum PowerShotType {
+  none,
+  bomb,
+  rainbow,
+}
 
 enum BubbleColor {
   red(
@@ -35,6 +48,11 @@ enum BubbleColor {
     defaultColor: Color(0xFF06B6D4),
     defaultDarkColor: Color(0xFF0E7490),
     defaultLightColor: Color(0xFFA5F3FC),
+  ),
+  pink(
+    defaultColor: Color(0xFFEC4899),
+    defaultDarkColor: Color(0xFFBE185D),
+    defaultLightColor: Color(0xFFF9A8D4),
   );
 
   const BubbleColor({

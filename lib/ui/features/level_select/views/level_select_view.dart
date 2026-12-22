@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bubbleshooter/ui/core/services/haptic_service.dart';
+import 'package:bubbleshooter/ui/core/widgets/tangible_button.dart';
 import 'package:bubbleshooter/ui/features/game/views/game_view.dart';
 import 'package:bubbleshooter/ui/providers.dart';
 
@@ -15,24 +16,28 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(homeViewModelProvider.notifier).loadProgress());
+    Future.microtask(
+      () => ref.read(homeViewModelProvider.notifier).loadProgress(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(homeViewModelProvider);
     final skin = ref.watch(currentSkinProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     final highestCompleted = state.progress?.highestLevelCompleted ?? 0;
     final currentLevel = state.progress?.currentLevel ?? 1;
     final int totalLevelsToShow = currentLevel + 10;
 
     return Scaffold(
-      backgroundColor: skin.scaffoldBg,
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(0, -0.2),
-            radius: 1.2,
+            center: const Alignment(0, -0.25),
+            radius: 1.25,
             colors: skin.bgGradient,
             stops: const [0.0, 0.65, 1.0],
           ),
@@ -41,57 +46,100 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        HapticService.lightImpact();
-                        Navigator.pop(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: skin.surfaceColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white24,
-                            width: 1.0,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: skin.headingColor,
-                        ),
-                      ),
+                    ExpressiveIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => Navigator.pop(context),
                     ),
                     Expanded(
                       child: Center(
                         child: Text(
-                          'LEVELS',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: skin.headingColor,
-                            letterSpacing: 0.8,
-                          ),
+                          'Levels',
+                          style: textTheme.headlineMedium,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 44),
+                    const SizedBox(width: 42),
                   ],
                 ),
               ),
-
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: scheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Icons.emoji_events_rounded,
+                          color: scheme.primary,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$highestCompleted Completed',
+                              style: textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Next up: Level $currentLevel',
+                              style: textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: ShapeDecoration(
+                          color: scheme.primary,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Text(
+                          'LVL $currentLevel',
+                          style: textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimary,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               Expanded(
                 child: GridView.builder(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 4,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 1.0,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.96,
                   ),
                   itemCount: totalLevelsToShow,
                   itemBuilder: (context, index) {
@@ -124,91 +172,101 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     required bool isCurrent,
     required bool isLocked,
   }) {
-    final skin = ref.watch(currentSkinProvider);
-    Color cardBg = skin.surfaceColor;
-    Color textColor = skin.headingColor;
-    Color borderColor = skin.accentColor;
-    Widget content;
-    bool isClickable = !isLocked;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     final isGodBoss = levelNumber % 10 == 0;
     final isMiniBoss = !isGodBoss && levelNumber % 5 == 0;
 
-    if (isGodBoss) {
-      borderColor = const Color(0xFFEF4444);
-    } else if (isMiniBoss) {
-      borderColor = const Color(0xFFF59E0B);
-    }
+    final Color bossColor = isGodBoss
+        ? const Color(0xFFEF4444)
+        : const Color(0xFFF59E0B);
+
+    Color cardBg;
+    Color borderColor;
+    double borderRadius = 20;
+    Widget content;
 
     if (isCompleted) {
-      cardBg = skin.primaryColor;
-      textColor = skin.headingColor;
+      cardBg = scheme.surfaceContainerHighest;
+      borderColor = (isGodBoss || isMiniBoss)
+          ? bossColor.withValues(alpha: 0.7)
+          : scheme.primary.withValues(alpha: 0.45);
       content = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             '$levelNumber',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: textColor,
+            style: textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Icon(
-            isGodBoss ? Icons.workspace_premium_rounded : (isMiniBoss ? Icons.military_tech_rounded : Icons.check_circle_rounded),
-            size: 14,
-            color: isGodBoss ? const Color(0xFFFCA5A5) : (isMiniBoss ? const Color(0xFFFDE68A) : textColor),
+            isGodBoss
+                ? Icons.workspace_premium_rounded
+                : (isMiniBoss
+                    ? Icons.military_tech_rounded
+                    : Icons.check_circle_rounded),
+            size: 16,
+            color: (isGodBoss || isMiniBoss) ? bossColor : scheme.primary,
           ),
         ],
       );
     } else if (isCurrent) {
-      cardBg = skin.headingColor;
-      textColor = skin.scaffoldBg;
-      if (!isGodBoss && !isMiniBoss) {
-        borderColor = skin.primaryColor;
-      }
+      cardBg = scheme.primary;
+      borderColor = (isGodBoss || isMiniBoss) ? bossColor : scheme.primary;
+      borderRadius = 24;
       content = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             '$levelNumber',
-            style: TextStyle(
-              fontSize: 17,
-              color: textColor,
-              fontWeight: FontWeight.w700,
+            style: textTheme.titleMedium?.copyWith(
+              color: scheme.onPrimary,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          if (isGodBoss || isMiniBoss)
-            Icon(
-              isGodBoss ? Icons.local_fire_department_rounded : Icons.star_rate_rounded,
-              size: 13,
-              color: isGodBoss ? const Color(0xFFEF4444) : const Color(0xFFD97706),
-            ),
+          const SizedBox(height: 2),
+          Icon(
+            isGodBoss
+                ? Icons.local_fire_department_rounded
+                : (isMiniBoss
+                    ? Icons.star_rate_rounded
+                    : Icons.play_arrow_rounded),
+            size: 16,
+            color: scheme.onPrimary,
+          ),
         ],
       );
     } else {
-      cardBg = skin.surfaceColor.withValues(alpha: 0.5);
-      if (!isGodBoss && !isMiniBoss) {
-        borderColor = skin.accentColor.withValues(alpha: 0.3);
-      }
+      cardBg = scheme.surfaceContainerLow.withValues(alpha: 0.65);
+      borderColor = (isGodBoss || isMiniBoss)
+          ? bossColor.withValues(alpha: 0.4)
+          : scheme.outlineVariant;
+      borderRadius = 18;
       content = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            isGodBoss ? Icons.local_fire_department_outlined : (isMiniBoss ? Icons.shield_outlined : Icons.lock_outline_rounded),
+            isGodBoss
+                ? Icons.local_fire_department_outlined
+                : (isMiniBoss
+                    ? Icons.shield_outlined
+                    : Icons.lock_outline_rounded),
             size: 16,
-            color: isGodBoss
-                ? const Color(0xFFEF4444).withValues(alpha: 0.8)
-                : (isMiniBoss ? const Color(0xFFF59E0B).withValues(alpha: 0.8) : skin.subtextColor),
+            color: (isGodBoss || isMiniBoss)
+                ? bossColor.withValues(alpha: 0.8)
+                : scheme.onSurfaceVariant.withValues(alpha: 0.7),
           ),
-          const SizedBox(height: 1),
+          const SizedBox(height: 3),
           Text(
             '$levelNumber',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: skin.subtextColor.withValues(alpha: 0.7),
+            style: textTheme.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -216,7 +274,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     }
 
     return GestureDetector(
-      onTap: isClickable
+      onTap: !isLocked
           ? () async {
               HapticService.selectionClick();
               await Navigator.push(
@@ -228,14 +286,24 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
               ref.read(homeViewModelProvider.notifier).loadProgress();
             }
           : null,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: borderColor,
-            width: isGodBoss ? 2.0 : (isMiniBoss ? 1.8 : 1.5),
+            width: isCurrent || isGodBoss || isMiniBoss ? 2.0 : 1.0,
           ),
+          boxShadow: isCurrent
+              ? [
+                  BoxShadow(
+                    color: scheme.primary.withValues(alpha: 0.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         alignment: Alignment.center,
         child: content,

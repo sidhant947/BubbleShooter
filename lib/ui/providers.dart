@@ -32,6 +32,16 @@ final hapticsEnabledProvider = Provider<bool>((ref) {
   return settingsRepo.hapticsEnabled;
 });
 
+final soundEnabledProvider = Provider<bool>((ref) {
+  final settingsRepo = ref.watch(settingsRepositoryProvider);
+  return settingsRepo.soundEnabled;
+});
+
+final colorblindModeProvider = Provider<bool>((ref) {
+  final settingsRepo = ref.watch(settingsRepositoryProvider);
+  return settingsRepo.colorblindMode;
+});
+
 final bubbleColorsProvider = Provider<Map<BubbleColor, Color>>((ref) {
   final settingsRepo = ref.watch(settingsRepositoryProvider);
   return settingsRepo.customColors;
